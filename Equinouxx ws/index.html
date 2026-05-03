@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Equinoux Studio | Balance In Every Pixel</title>
+   
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- RESET & BASE --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: #e5e5e5;
+            font-family: 'Poppins', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            color: #1a1a1a;
+            overflow-x: hidden;
+        }
+
+        /* --- ANIMATION UTILITIES --- */
+        .reveal { opacity: 0; filter: blur(5px); transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-up { opacity: 0; transform: translateY(30px); transition: all 1s cubic-bezier(0.16, 1, 0.3, 1); }
+        .reveal-from-top { 
+            opacity: 0; 
+            transform: translateY(-50px); 
+            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .active { opacity: 1; filter: blur(0); transform: translate(0, 0); }
+
+        /* --- BRANDING --- */
+        .top-bar-container {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            align-items: center;
+            padding: 24px 6% 0px 6%;
+            width: 100%;
+            position: absolute;
+            top: 0;
+            z-index: 10;
+        }
+        .brand-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            opacity: 0;
+            transform: translateY(-20px);
+            animation: brandEntry 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation-delay: 0.1s;
+        }
+        @keyframes brandEntry { to { opacity: 1; transform: translateY(0); } }
+        .logo-branding { margin-top: -75px; margin-bottom: -15px; }
+        .logo-branding img { width: 158px; height: auto; display: block; margin-left: -15px; }
+        .logo-text-heading {
+            font-size: 16px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+            line-height: 1.2; text-align: center; color: #1a1a1a; margin-top: -48px; width: 130px;
+        }
+
+        /* --- SMART NAVIGATION --- */
+        #smart-nav-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; 
+            display: flex; justify-content: flex-end; 
+            padding: 30px 6%; 
+            z-index: 2000;
+            transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1), filter 0.3s ease, opacity 0.5s ease;
+            animation: navSlideDown 1s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: transform;
+        }
+        @keyframes navSlideDown { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        
+        #smart-nav-container.nav-hidden { transform: translateY(-110%); pointer-events: none; }
+        #smart-nav-container.header-inverted { filter: invert(1) brightness(2); }
+
+        nav { display: flex; gap: 40px; align-items: center; }
+        nav a, .nav-dropdown-trigger { 
+            text-decoration: none; color: #1a1a1a; font-size: 22px; font-weight: 500; 
+            display: flex; align-items: center; position: relative; padding: 5px 0; cursor: pointer;
+        }
+        nav a::after, .nav-dropdown-trigger span.trigger-text::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; width: 0; height: 2px;
+            background: currentColor; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); transform: translateX(-50%);
+        }
+        nav a:hover::after, .nav-dropdown-trigger:hover span.trigger-text::after { width: 100%; }
+
+        .nav-arrow { 
+            width: 6px; height: 6px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+            transform: rotate(45deg); transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            display: inline-block; margin-left: 8px; margin-top: -4px; padding: 4px; cursor: pointer;
+        }
+        .dropdown-wrapper:hover .nav-arrow { transform: rotate(45deg) scale(1.2); }
+        .nav-arrow.open { transform: rotate(-135deg) !important; margin-top: 4px; }
+        
+        .dropdown-wrapper { position: relative; display: flex; align-items: center; }
+        .contact-dropdown {
+            position: absolute; top: 100%; right: 0; margin-top: 15px;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px);
+            border-radius: 15px; padding: 8px 0; min-width: 200px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+            opacity: 0; visibility: hidden; transform: translateY(10px);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: 3000; overflow: hidden;
+        }
+        .contact-dropdown.active { opacity: 1; visibility: visible; transform: translateY(0); }
+        .dropdown-item { display: block; padding: 12px 25px; color: #1a1a1a; text-decoration: none; font-size: 16px; font-weight: 500; transition: background 0.2s ease; }
+        .dropdown-item:hover { background: rgba(0,0,0,0.05); }
+
+        /* --- HERO SECTION --- */
+        .hero-layout { display: flex; justify-content: space-between; align-items: center; padding: 160px 6% 100px 6%; min-height: 85vh; }
+        .hero-text-side { flex: 1; max-width: 600px; z-index: 2; }
+        .hero-tag { font-size: 20px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; margin-bottom: 40px; display: block; }
+        .hero-text-side h1 { font-size: 80px; font-weight: 500; line-height: 1.05; letter-spacing: -3px; margin-bottom: 35px; }
+        .purple-text { color: #8c7cf0; }
+        .hero-desc { font-size: 18px; line-height: 1.6; color: #444; max-width: 400px; margin-bottom: 30px; }
+        .hero-image-side { flex: 1.5; display: flex; justify-content: flex-end; align-items: center; }
+        .main-hero-logo { width: 115%; max-width: 1100px; height: auto; margin-right: -150px; filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.15)); }
+
+        .btn-black { 
+            display: inline-flex; align-items: center; background-color: #000; color: #fff; text-decoration: none; 
+            padding: 26px 70px; border-radius: 100px; font-size: 20px; font-weight: 500; margin-top: 20px; 
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); gap: 15px; 
+            transform: translateZ(0);
+        }
+        .btn-black:hover { transform: scale(1.04); }
+
+        /* --- WORK SECTION --- */
+        .work-section { padding: 100px 8% 140px 8%; }
+        .section-tag { font-size: 13px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; border-bottom: 2px solid currentColor; padding-bottom: 6px; margin-bottom: 80px; display: table; }
+        .work-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 80px; }
+        .work-header h2 { font-size: 70px; font-weight: 500; letter-spacing: -2.5px; }
+
+        .btn-ghost {
+            display: inline-flex; align-items: center; border: 1.5px solid #1a1a1a; color: #1a1a1a; text-decoration: none;
+            padding: 14px 32px; border-radius: 100px; font-size: 16px; font-weight: 600; gap: 10px;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; overflow: hidden; z-index: 1; background: transparent;
+            transform: translateZ(0); will-change: transform;
+        }
+        .btn-ghost::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #1a1a1a; z-index: -1; 
+            clip-path: circle(0% at 50% 50%);
+            transition: clip-path 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: clip-path;
+        }
+        .btn-ghost:hover { color: #fff; transform: scale(1.05); }
+        .btn-ghost:hover::before { clip-path: circle(100% at 50% 50%); }
+
+        .project-card { 
+            max-width: 550px; position: relative; cursor: pointer; text-decoration: none; color: inherit; display: block;
+            transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .project-card:hover { transform: scale(1.02); }
+
+        .project-image { 
+            width: 100%; aspect-ratio: 1.4 / 1; background-color: transparent; border-radius: 40px; 
+            overflow: hidden; margin-bottom: 25px; line-height: 0; position: relative;
+        }
+        .project-image img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        .project-card:hover .project-image img { transform: scale(1.05); }
+
+        .project-card h3 { padding-left: 15px; margin-bottom: 10px; font-size: 34px;}
+        .project-card p { padding-left: 15px; padding-bottom: 50px; color: #555; }
+
+        .circle-btn { 
+            position: absolute; right: 20px; bottom: 60px; width: 70px; height: 70px; 
+            background-color: #000; color: #fff; border-radius: 50%; 
+            display: flex; justify-content: center; align-items: center; text-decoration: none; 
+            font-size: 26px; transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* --- DARK SECTIONS --- */
+        .dark-section { background-color: #000; color: #fff; padding: 100px 8% 140px 8%; }
+        .split-content { display: flex; justify-content: space-between; align-items: center; gap: 80px; }
+        .split-heading { flex: 1; font-size: 80px; font-weight: 500; letter-spacing: -3px; line-height: 1.1; }
+        .split-desc { flex: 1.2; display: flex; flex-direction: column; gap: 80px; }
+        
+        .philosophy-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; }
+        .phil-item { 
+            display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; 
+            opacity: 0; transform: scale(0.8) translateY(20px);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .phil-item h4 { font-size: 22px; }
+        .phil-item p { font-size: 16px; }
+        .phil-item.active { opacity: 1; transform: scale(1) translateY(0); }
+        .phil-item img { width: 100px; height: 100px; filter: brightness(0) invert(1); }
+
+        /* --- CONTACT SECTION --- */
+        .contact-section { padding: 100px 8% 60px 8%; background-color: #e5e5e5; overflow: hidden; } 
+        .contact-grid { display: grid; grid-template-columns: 1.2fr 1fr 0.4fr; gap: 40px; align-items: center; }
+        .contact-heading { font-size: 80px; font-weight: 500; letter-spacing: -4px; line-height: 0.95; }
+        .contact-info-block p { font-size: 20px; margin-bottom: 100px; } 
+        .social-links { display: flex; flex-direction: column; gap: 18px; }
+        
+        .social-link { 
+            display: flex; align-items: center; gap: 15px; text-decoration: none; 
+            color: #1a1a1a; font-size: 19px; font-weight: 500; 
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); 
+        }
+        .social-link img { width: 24px; height: 24px; }
+        .social-link:hover { transform: translateX(12px); }
+
+        .laptop-icon { width: 1100px; max-width: 250%; height: auto; filter: drop-shadow(0 25px 50px rgba(0, 0, 0, 0.15)); position: relative; left: -170px; }
+
+        /* --- MINIMAL FOOTER --- */
+        footer { 
+            background-color: #000; color: #fff; 
+            padding: 40px 6% 30px 6%; 
+            position: relative; z-index: 5;
+        }
+        .footer-brand-wrap { text-align: center; margin-bottom: 25px; }
+        .footer-brand { font-size: 30px; letter-spacing: 5px; text-transform: uppercase; display: inline-block; }
+        .footer-bottom { 
+            display: flex; justify-content: space-between; align-items: center; 
+            border-top: 1px solid rgba(255,255,255,0.1); padding-top: 15px;
+        }
+        .footer-bottom div { font-size: 12px; color: #666; font-weight: 400; }
+
+        /* --- MOBILE RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .top-bar-container { padding: 24px 4% 0 4%; }
+            .logo-branding { margin-top: -65px; margin-left: -10px; }
+            .logo-branding img { width: 110px; margin-left: -20px; }
+            .logo-text-heading { font-size: 10px; margin-top: -34px; width: 85px; }
+
+            #smart-nav-container { padding: 15px 10% !important; justify-content: flex-end !important; }
+            nav { gap: 10px; }
+            nav a, .nav-dropdown-trigger { font-size: 11px; }
+            .nav-arrow { width: 4px; height: 4px; padding: 3px; margin-left: 5px; }
+
+            .hero-layout { flex-direction: column; text-align: center; padding: 140px 6% 40px 6%; }
+            .main-hero-logo { margin: 50px auto 0 auto !important; width: 100% !important; max-width: 450px !important; right: 0 !important; margin-right: auto !important; }
+            .hero-text-side h1 { font-size: 38px !important; }
+            .btn-black { padding: 14px 40px !important; font-size: 15px !important; margin: 20px auto 0 auto !important; }
+
+            /* WORK SECTION MOBILE FIX */
+            .work-header h2 { font-size: 38px !important; text-align: center; }
+            .work-header .btn-ghost { display: none; } 
+            
+            .project-card h3 { 
+                display: flex; 
+                align-items: center; 
+                justify-content: center; 
+                gap: 12px; 
+                padding-left: 0; 
+                font-size: 24px; 
+                text-align: center;
+            }
+            .project-card p { text-align: center; padding-left: 0; }
+            .circle-btn { 
+                position: static !important; 
+                display: inline-flex !important; 
+                width: 35px !important; 
+                height: 35px !important; 
+                font-size: 16px !important; 
+                margin: 0 !important; 
+            }
+
+            .philosophy-grid { grid-template-columns: 1fr 1fr !important; gap: 20px !important; }
+            .phil-item img { width: 50px; height: 50px; }
+            .phil-item h4 { font-size: 14px; }
+            .phil-item p { font-size: 11px; }
+
+            /* CONTACT SECTION MOBILE FIX */
+            .contact-section { text-align: center; }
+            .contact-grid { 
+                display: flex !important; 
+                flex-direction: column !important; 
+                align-items: center !important; 
+                text-align: center !important; 
+            }
+            .contact-heading { 
+                font-size: 38px !important; 
+                text-align: center !important; 
+                width: 100%;
+                margin-bottom: 20px;
+            }
+            .contact-info-block p { 
+                text-align: center !important; 
+                margin-bottom: 40px !important; 
+            }
+            .social-links { align-items: center; }
+            .social-link { justify-content: center; }
+
+            .laptop-icon { left: 0; margin: 30px auto 0 auto; max-width: 250px; }
+            .split-content { flex-direction: column; text-align: center; gap: 30px; }
+            .split-heading { font-size: 38px !important; }
+
+            footer { padding: 25px 6% 15px 6%; }
+            .footer-brand { font-size: 18px !important; letter-spacing: 3px; }
+            .footer-bottom { flex-direction: column; gap: 5px; text-align: center; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 10px; }
+            .footer-bottom div { font-size: 10px !important; opacity: 0.6; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar-container">
+        <div class="brand-group">
+            <div class="logo-branding">
+                <img src="logo__DA84F3E_-removebg-preview.png" alt="Equinoux">
+                <div class="logo-text-heading">EQUINOUX<br>STUDIO</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="smart-nav-container">
+        <nav>
+            <a href="#about-section">About</a>
+            <a href="#work">Work</a>
+            <a href="#philosophy-section">Philosophy</a>
+            <div class="dropdown-wrapper">
+                <div class="nav-dropdown-trigger" id="contactTextTrigger">
+                    <span class="trigger-text">Contact</span>
+                </div>
+                <span class="nav-arrow" id="arrowTrigger"></span>
+                <div class="contact-dropdown" id="contactDropdown">
+                    <a href="mailto:equinouxstudio@gmail.com" class="dropdown-item">Email</a>
+                    <a href="https://www.instagram.com/equinoux._" target="_blank" class="dropdown-item">Instagram</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+
+    <main>
+        <section class="hero-layout">
+            <div class="hero-text-side reveal-up">
+                <span class="hero-tag">EQUINOUX STUDIO</span>
+                <h1><span class="purple-text">Balance</span><br>In Every Pixel.</h1>
+                <p class="hero-desc">We create clean, user-focused digital experiences that connect creativity with purpose.</p>
+                <a href="#work" class="btn-black">View Work <span>↗</span></a>
+            </div>
+            <div class="hero-image-side reveal-from-top">
+                <img src="Hero-logo@2x.png" alt="Logo" class="main-hero-logo">
+            </div>
+        </section>
+
+        <section class="dark-section" id="about-section">
+            <span class="section-tag reveal">ABOUT</span>
+            <div class="split-content">
+                <h2 class="split-heading reveal-up">Who we are</h2>
+                <div class="split-desc reveal-up">
+                    <p>Equinoux Studio is a creative design space focused on UI/UX design, visual identity, and digital experiences.</p>
+                    <p>We believe in simplicity, clarity and creating designs that make a real impact.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="work-section" id="work">
+            <span class="section-tag reveal">WORK</span>
+            <div class="work-header reveal-up">
+                <h2>Selected Projects</h2>
+                <a href="#" class="btn-ghost">View all projects <span>↗</span></a>
+            </div>
+            <a href="#" class="project-card reveal-up">
+                <div class="project-image">
+                    <img src="Crowncard.jpg" alt="Project">
+                </div>
+                <h3>UI/UX Design <div class="circle-btn"><span>↗</span></div></h3>
+                <p>A modern landing page concept for a coconut oil brand.</p>
+            </a>
+        </section>
+
+        <section class="dark-section" id="philosophy-section">
+            <span class="section-tag reveal">PHILOSOPHY</span>
+            <div class="split-content">
+                <h2 class="split-heading reveal-up">Our Design Philosophy</h2>
+                <div class="split-desc">
+                    <div class="philosophy-grid">
+                        <div class="phil-item"><img src="minimal-1@2x.png" alt="Min"><h4>Minimal</h4><p>We keep it simple and meaningful.</p></div>
+                        <div class="phil-item"><img src="account-1@2x.png" alt="User"><h4>User-Focused</h4><p>Designing with people at core.</p></div>
+                        <div class="phil-item"><img src="more-1@2x.png" alt="Bal"><h4>Balanced</h4><p>Blend of aesthetics and function.</p></div>
+                        <div class="phil-item"><img src="star-1@2x.png" alt="Purp"><h4>Purpose-Driven</h4><p>Every design has a reason.</p></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="contact-section" id="contact">
+            <span class="section-tag reveal">CONTACT</span>
+            <div class="contact-grid">
+                <h2 class="contact-heading reveal-up">Let's create something meaningful.</h2>
+                <div class="contact-info-block reveal-up">
+                    <p>I'm always open to new opportunities<br>and collaboration.</p>
+                    <div class="social-links">
+                        <a href="mailto:equinouxstudio@gmail.com" class="social-link">
+                            <img src="email.png" alt="Mail"> equinouxstudio@gmail.com
+                        </a>
+                        <a href="https://www.instagram.com/equinoux._" target="_blank" class="social-link">
+                            <img src="instagram (1).png" alt="Instagram"> equinoux._
+                        </a>
+                        <a href="https://ig.me/m/equinoux._" target="_blank" class="social-link">
+                            <img src="send (1).png" alt="Send"> Let's connect
+                        </a>
+                    </div>
+                </div>
+                <div class="contact-right">
+                    <img src="photo-2026-04-23-12-55-28-1@2x.png" class="laptop-icon" alt="Studio Visual">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-brand-wrap">
+            <div class="footer-brand">EQUINOUX</div>
+        </div>
+        <div class="footer-bottom">
+            <div>© 2026 Equinoux Studio.</div>
+            <div>Designed and built with passion</div>
+        </div>
+    </footer>
+
+    <script>
+        const arrowTrigger = document.getElementById('arrowTrigger');
+        const dropdown = document.getElementById('contactDropdown');
+        const contactTrigger = document.getElementById('contactTextTrigger');
+        const navContainer = document.getElementById('smart-nav-container');
+
+        contactTrigger.addEventListener('click', () => {
+            document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        arrowTrigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdown.classList.toggle('active');
+            arrowTrigger.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!dropdown.contains(e.target) && e.target !== arrowTrigger) {
+                dropdown.classList.remove('active');
+                arrowTrigger.classList.remove('open');
+            }
+        });
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal, .reveal-up, .reveal-from-top, .phil-item').forEach(el => observer.observe(el));
+
+        let lastScrollTop = 0;
+        const delta = 10;
+        const darkSections = [document.getElementById('about-section'), document.getElementById('philosophy-section')];
+
+        window.addEventListener("scroll", function() {
+            let st = window.pageYOffset || document.documentElement.scrollTop;
+
+            if (Math.abs(lastScrollTop - st) <= delta) return;
+
+            if (st > lastScrollTop && st > 100) {
+                navContainer.classList.add('nav-hidden');
+            } else if (st < lastScrollTop) {
+                navContainer.classList.remove('nav-hidden');
+            }
+            lastScrollTop = st <= 0 ? 0 : st;
+
+            let isOverDark = false;
+            darkSections.forEach(section => {
+                const rect = section.getBoundingClientRect();
+                if (rect.top <= 80 && rect.bottom >= 40) isOverDark = true;
+            });
+
+            if (isOverDark) navContainer.classList.add('header-inverted');
+            else navContainer.classList.remove('header-inverted');
+
+        }, { passive: true });
+    </script>
+</body>
+</html>
